@@ -6,7 +6,7 @@ import { Input } from '../components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../components/ui/table';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '../components/ui/dialog';
-import { Plus, Search, Trash2 } from 'lucide-react';
+import { Plus, Search, Trash2, Users } from 'lucide-react';
 
 export const GuestList: React.FC = () => {
   const { guests, addGuest, deleteGuest } = useGuestStore();
@@ -48,6 +48,10 @@ export const GuestList: React.FC = () => {
     setInvitedCount(1);
     setIsAddDialogOpen(false);
   };
+
+  const totalInvited = guests.reduce((sum, g) => sum + g.invitedCount, 0);
+  const totalGroom = guests.filter(g => g.side === 'groom').reduce((sum, g) => sum + g.invitedCount, 0);
+  const totalBride = guests.filter(g => g.side === 'brideDad' || g.side === 'brideMom').reduce((sum, g) => sum + g.invitedCount, 0);
 
   return (
     <div className="space-y-8">
@@ -107,6 +111,37 @@ export const GuestList: React.FC = () => {
         </Dialog>
       </div>
 
+      {/* Summary Cards */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="bg-card p-6 rounded-2xl shadow-sm border border-border flex items-center gap-4">
+          <div className="p-4 bg-primary/10 rounded-xl text-primary">
+            <Users className="w-8 h-8" />
+          </div>
+          <div>
+            <p className="text-sm font-medium text-muted-foreground">סה"כ מוזמנים</p>
+            <p className="text-3xl font-bold">{totalInvited}</p>
+          </div>
+        </div>
+        <div className="bg-card p-6 rounded-2xl shadow-sm border border-border flex items-center gap-4">
+          <div className="p-4 bg-blue-500/10 rounded-xl text-blue-500">
+            <Users className="w-8 h-8" />
+          </div>
+          <div>
+            <p className="text-sm font-medium text-muted-foreground">צד חתן</p>
+            <p className="text-3xl font-bold">{totalGroom}</p>
+          </div>
+        </div>
+        <div className="bg-card p-6 rounded-2xl shadow-sm border border-border flex items-center gap-4">
+          <div className="p-4 bg-pink-500/10 rounded-xl text-pink-500">
+            <Users className="w-8 h-8" />
+          </div>
+          <div>
+            <p className="text-sm font-medium text-muted-foreground">צד כלה (אב ואם)</p>
+            <p className="text-3xl font-bold">{totalBride}</p>
+          </div>
+        </div>
+      </div>
+
       <div className="flex flex-col sm:flex-row gap-4 bg-card p-4 rounded-2xl shadow-sm border border-border">
         <div className="relative flex-1">
           <Search className="absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
@@ -130,51 +165,63 @@ export const GuestList: React.FC = () => {
         </Select>
       </div>
 
-      <div className="bg-card rounded-2xl shadow-sm border border-border overflow-hidden">
-        <Table>
-          <TableHeader className="bg-secondary/50">
-            <TableRow className="hover:bg-transparent">
-              <TableHead className="text-right font-semibold py-4">שם</TableHead>
-              <TableHead className="text-right font-semibold">טלפון</TableHead>
-              <TableHead className="text-right font-semibold">צד</TableHead>
-              <TableHead className="text-right font-semibold">כמות</TableHead>
-              <TableHead className="text-right font-semibold">פעולות</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {filteredGuests.length > 0 ? (
-              filteredGuests.map((guest) => (
-                <TableRow key={guest.id} className="transition-colors hover:bg-muted/50 group">
-                  <TableCell className="font-semibold py-4 text-md">{guest.firstName} {guest.lastName}</TableCell>
-                  <TableCell dir="ltr" className="text-right text-muted-foreground">{guest.phone || '-'}</TableCell>
-                  <TableCell>
-                    <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-primary/10 text-primary">
-                      {sideLabels[guest.side]}
-                    </span>
-                  </TableCell>
-                  <TableCell className="font-medium text-lg">{guest.invitedCount}</TableCell>
-                  <TableCell>
-                    <Button 
-                      variant="ghost" 
-                      size="icon" 
-                      className="text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-full opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity" 
-                      onClick={() => deleteGuest(guest.id)}
-                    >
-                      <Trash2 className="w-5 h-5" />
-                    </Button>
-                  </TableCell>
-                </TableRow>
-              ))
-            ) : (
-              <TableRow>
-                <TableCell colSpan={5} className="text-center py-12 text-muted-foreground text-lg">
-                  לא נמצאו מוזמנים התואמים לחיפוש
-                </TableCell>
-              </TableRow>
-            )}
-          </TableBody>
-        </Table>
-      </div>
+      {filteredGuests.length === 0 ? (
+        <div className="bg-card rounded-2xl shadow-sm border border-border p-12 text-center text-muted-foreground text-lg">
+          לא נמצאו מוזמנים
+        </div>
+      ) : (
+        <div className="space-y-8">
+          {(Object.entries(sideLabels) as [GuestSide, string][]).map(([sideKey, sideLabel]) => {
+            if (filterSide !== 'all' && filterSide !== sideKey) return null;
+            
+            const sideGuests = filteredGuests.filter(g => g.side === sideKey);
+            if (sideGuests.length === 0) return null;
+
+            return (
+              <div key={sideKey} className="space-y-4">
+                <h2 className="text-2xl font-bold px-2">{sideLabel} <span className="text-muted-foreground text-lg font-normal">({sideGuests.reduce((sum, g) => sum + g.invitedCount, 0)} מוזמנים)</span></h2>
+                <div className="bg-card rounded-2xl shadow-sm border border-border overflow-hidden">
+                  <Table>
+                    <TableHeader className="bg-secondary/50">
+                      <TableRow className="hover:bg-transparent">
+                        <TableHead className="text-right font-semibold py-4">שם</TableHead>
+                        <TableHead className="text-right font-semibold">טלפון</TableHead>
+                        <TableHead className="text-right font-semibold">צד</TableHead>
+                        <TableHead className="text-right font-semibold">כמות</TableHead>
+                        <TableHead className="text-right font-semibold">פעולות</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {sideGuests.map((guest) => (
+                        <TableRow key={guest.id} className="transition-colors hover:bg-muted/50 group">
+                          <TableCell className="font-semibold py-4 text-md">{guest.firstName} {guest.lastName}</TableCell>
+                          <TableCell dir="ltr" className="text-right text-muted-foreground">{guest.phone || '-'}</TableCell>
+                          <TableCell>
+                            <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-primary/10 text-primary">
+                              {sideLabels[guest.side]}
+                            </span>
+                          </TableCell>
+                          <TableCell className="font-medium text-lg">{guest.invitedCount}</TableCell>
+                          <TableCell>
+                            <Button 
+                              variant="ghost" 
+                              size="icon" 
+                              className="text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-full opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity" 
+                              onClick={() => deleteGuest(guest.id)}
+                            >
+                              <Trash2 className="w-5 h-5" />
+                            </Button>
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 };
