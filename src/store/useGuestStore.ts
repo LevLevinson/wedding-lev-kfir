@@ -18,6 +18,10 @@ export const useGuestStore = create<GuestStore>()((set, get) => ({
     set({ isLoading: true });
     try {
       const res = await fetch('/api/guests');
+      if (!res.ok) {
+        const text = await res.text();
+        throw new Error(`Server error: ${res.status} - ${text}`);
+      }
       const data = await res.json();
       set({ guests: data, isLoading: false });
     } catch (error) {
@@ -40,6 +44,11 @@ export const useGuestStore = create<GuestStore>()((set, get) => ({
         body: JSON.stringify(guestData),
       });
       
+      if (!res.ok) {
+        const text = await res.text();
+        throw new Error(`Server error: ${res.status} - ${text}`);
+      }
+      
       const { id } = await res.json();
       
       // Update with the real ID from database
@@ -59,11 +68,15 @@ export const useGuestStore = create<GuestStore>()((set, get) => ({
         guests: state.guests.map(g => g.id === id ? { ...g, ...data } : g)
       }));
       
-      await fetch(`/api/guests/${id}`, {
+      const res = await fetch(`/api/guests/${id}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(data),
       });
+      
+      if (!res.ok) {
+        throw new Error(`Server error: ${res.status}`);
+      }
     } catch (error) {
       console.error('Failed to update guest', error);
       get().fetchGuests(); // Revert on failure
@@ -77,9 +90,13 @@ export const useGuestStore = create<GuestStore>()((set, get) => ({
         guests: state.guests.filter(g => g.id !== id)
       }));
       
-      await fetch(`/api/guests/${id}`, {
+      const res = await fetch(`/api/guests/${id}`, {
         method: 'DELETE',
       });
+      
+      if (!res.ok) {
+        throw new Error(`Server error: ${res.status}`);
+      }
     } catch (error) {
       console.error('Failed to delete guest', error);
       get().fetchGuests(); // Revert on failure
