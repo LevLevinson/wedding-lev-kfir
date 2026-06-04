@@ -9,7 +9,7 @@ export default defineConfig(() => ({
     host: "::",
     port: 8080,
   },
-  plugins: [nitro(), dyadComponentTagger(), react()],
+  plugins: [nitro({ serverDir: "server" }), dyadComponentTagger(), react()],
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),
