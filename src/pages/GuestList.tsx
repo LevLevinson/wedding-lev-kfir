@@ -6,13 +6,14 @@ import { Input } from '../components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../components/ui/table';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '../components/ui/dialog';
-import { Plus, Search, Trash2, Users } from 'lucide-react';
+import { Plus, Search, Trash2, Users, Edit2 } from 'lucide-react';
 
 export const GuestList: React.FC = () => {
-  const { guests, addGuest, deleteGuest } = useGuestStore();
+  const { guests, addGuest, updateGuest, deleteGuest } = useGuestStore();
   const [searchTerm, setSearchTerm] = useState('');
   const [filterSide, setFilterSide] = useState<GuestSide | 'all'>('all');
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
 
   // Form state
   const [firstName, setFirstName] = useState('');
@@ -27,25 +28,50 @@ export const GuestList: React.FC = () => {
     return matchesSearch && matchesSide;
   });
 
-  const handleAddGuest = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!firstName || !lastName || invitedCount < 1) return;
-
-    addGuest({
-      firstName,
-      lastName,
-      phone,
-      side,
-      invitedCount,
-      rsvpStatus: 'pending',
-      attendingCount: 0,
-    });
-
+  const openAddDialog = () => {
+    setEditingId(null);
     setFirstName('');
     setLastName('');
     setPhone('');
     setSide('groom');
     setInvitedCount(1);
+    setIsAddDialogOpen(true);
+  };
+
+  const openEditDialog = (guest: any) => {
+    setEditingId(guest.id);
+    setFirstName(guest.firstName);
+    setLastName(guest.lastName);
+    setPhone(guest.phone || '');
+    setSide(guest.side);
+    setInvitedCount(guest.invitedCount);
+    setIsAddDialogOpen(true);
+  };
+
+  const handleAddGuest = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!firstName || !lastName || invitedCount < 1) return;
+
+    if (editingId) {
+      updateGuest(editingId, {
+        firstName,
+        lastName,
+        phone,
+        side,
+        invitedCount,
+      });
+    } else {
+      addGuest({
+        firstName,
+        lastName,
+        phone,
+        side,
+        invitedCount,
+        rsvpStatus: 'pending',
+        attendingCount: 0,
+      });
+    }
+
     setIsAddDialogOpen(false);
   };
 
@@ -60,14 +86,14 @@ export const GuestList: React.FC = () => {
         
         <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
           <DialogTrigger asChild>
-            <Button className="font-bold text-md px-6 py-6 rounded-2xl shadow-lg shadow-primary/25 hover:shadow-primary/40 transition-all gap-2 w-full sm:w-auto">
+            <Button onClick={openAddDialog} className="font-bold text-md px-6 py-6 rounded-2xl shadow-lg shadow-primary/25 hover:shadow-primary/40 transition-all gap-2 w-full sm:w-auto">
               <Plus className="w-5 h-5" />
               הוסף מוזמן
             </Button>
           </DialogTrigger>
           <DialogContent dir="rtl" className="rounded-2xl sm:max-w-md">
             <DialogHeader>
-              <DialogTitle className="text-2xl font-bold">הוספת מוזמן חדש</DialogTitle>
+              <DialogTitle className="text-2xl font-bold">{editingId ? 'ערוך מוזמן' : 'הוספת מוזמן חדש'}</DialogTitle>
             </DialogHeader>
             <form onSubmit={handleAddGuest} className="space-y-6 pt-4">
               <div className="grid grid-cols-2 gap-4">
@@ -203,14 +229,24 @@ export const GuestList: React.FC = () => {
                           </TableCell>
                           <TableCell className="font-medium text-lg">{guest.invitedCount}</TableCell>
                           <TableCell>
-                            <Button 
-                              variant="ghost" 
-                              size="icon" 
-                              className="text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-full opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity" 
-                              onClick={() => deleteGuest(guest.id)}
-                            >
-                              <Trash2 className="w-5 h-5" />
-                            </Button>
+                            <div className="flex items-center gap-1">
+                              <Button
+                                variant="ghost"
+                                size="icon"
+                                className="text-muted-foreground hover:text-primary hover:bg-primary/10 rounded-full opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity"
+                                onClick={() => openEditDialog(guest)}
+                              >
+                                <Edit2 className="w-5 h-5" />
+                              </Button>
+                              <Button
+                                variant="ghost"
+                                size="icon"
+                                className="text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-full opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity"
+                                onClick={() => deleteGuest(guest.id)}
+                              >
+                                <Trash2 className="w-5 h-5" />
+                              </Button>
+                            </div>
                           </TableCell>
                         </TableRow>
                       ))}

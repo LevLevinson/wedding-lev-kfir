@@ -14,7 +14,7 @@ export const useGuestStore = create<GuestStore>()(
     (set) => ({
       guests: [],
       addGuest: (guestData) => set((state) => ({
-        guests: [...state.guests, { ...guestData, id: crypto.randomUUID() }]
+        guests: [...state.guests, { ...guestData, id: typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).substring(2, 15) }]
       })),
       updateGuest: (id, data) => set((state) => ({
         guests: state.guests.map(g => g.id === id ? { ...g, ...data } : g)

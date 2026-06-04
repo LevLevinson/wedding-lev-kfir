@@ -12,13 +12,10 @@ export const GiftsTracking: React.FC = () => {
   const filteredGuests = guests
     .filter(g => (g.firstName + ' ' + g.lastName).toLowerCase().includes(searchTerm.toLowerCase()))
     .sort((a, b) => {
-      // Sort by gift amount (descending), then by attending status
-      if ((b.giftAmount || 0) !== (a.giftAmount || 0)) {
-        return (b.giftAmount || 0) - (a.giftAmount || 0);
-      }
+      // Sort by attending status first, then alphabetically by first name
       if (a.rsvpStatus === 'attending' && b.rsvpStatus !== 'attending') return -1;
       if (a.rsvpStatus !== 'attending' && b.rsvpStatus === 'attending') return 1;
-      return 0;
+      return a.firstName.localeCompare(b.firstName);
     });
 
   const totalGifts = guests.reduce((sum, g) => sum + (g.giftAmount || 0), 0);
