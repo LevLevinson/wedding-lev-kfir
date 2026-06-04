@@ -9,8 +9,6 @@ export const GiftsTracking: React.FC = () => {
   const { guests, updateGuest } = useGuestStore();
   const [searchTerm, setSearchTerm] = useState('');
 
-  // Maybe filter to show those who have RSVP'd or gave a gift, but better to just show all and filter by search.
-  // Or sort by attending first, then others.
   const filteredGuests = guests
     .filter(g => (g.firstName + ' ' + g.lastName).toLowerCase().includes(searchTerm.toLowerCase()))
     .sort((a, b) => {
@@ -27,59 +25,65 @@ export const GiftsTracking: React.FC = () => {
   const totalGiftGivers = guests.filter(g => (g.giftAmount || 0) > 0).length;
 
   return (
-    <div className="space-y-6">
-      <h1 className="text-3xl font-bold text-slate-800">מעקב מתנות</h1>
+    <div className="space-y-8">
+      <h1 className="text-3xl md:text-4xl font-bold tracking-tight">מעקב מתנות</h1>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <Card className="bg-rose-50 border-rose-100">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 md:gap-6">
+        <Card className="rounded-2xl border-none shadow-sm bg-primary/10 hover:shadow-md transition-shadow">
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-rose-800">סה"כ סכום שהתקבל</CardTitle>
+            <CardTitle className="text-sm font-semibold text-primary">סה"כ סכום שהתקבל</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-3xl font-bold text-rose-600">₪{totalGifts.toLocaleString()}</div>
+            <div className="text-3xl md:text-4xl font-bold text-primary">₪{totalGifts.toLocaleString()}</div>
           </CardContent>
         </Card>
-        <Card className="bg-rose-50 border-rose-100">
+        <Card className="rounded-2xl border-none shadow-sm bg-primary/5 hover:shadow-md transition-shadow">
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-rose-800">כמות מעניקי מתנות</CardTitle>
+            <CardTitle className="text-sm font-semibold text-primary">כמות מעניקי מתנות</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-3xl font-bold text-rose-600">{totalGiftGivers}</div>
+            <div className="text-3xl md:text-4xl font-bold text-primary">{totalGiftGivers}</div>
           </CardContent>
         </Card>
       </div>
 
-      <div className="flex gap-4 items-center bg-white p-4 rounded-xl shadow-sm border border-slate-100">
+      <div className="flex gap-4 items-center bg-card p-4 rounded-2xl shadow-sm border border-border">
         <div className="relative flex-1">
-          <Search className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+          <Search className="absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
           <Input 
             placeholder="חיפוש מוזמן..." 
-            className="pr-9"
+            className="pr-12 h-12 rounded-xl text-md bg-secondary/50 border-transparent focus:border-primary transition-colors"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
           />
         </div>
       </div>
 
-      <div className="bg-white rounded-xl shadow-sm border border-slate-100 overflow-hidden">
+      <div className="bg-card rounded-2xl shadow-sm border border-border overflow-hidden">
         <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead className="text-right">שם המוזמן</TableHead>
-              <TableHead className="text-right">סטטוס</TableHead>
-              <TableHead className="text-right w-40">סכום / שווי (₪)</TableHead>
-              <TableHead className="text-right">תיאור / הערות (אופציונלי)</TableHead>
+          <TableHeader className="bg-secondary/50">
+            <TableRow className="hover:bg-transparent">
+              <TableHead className="text-right font-semibold py-4">שם המוזמן</TableHead>
+              <TableHead className="text-right font-semibold">סטטוס</TableHead>
+              <TableHead className="text-right font-semibold w-40">סכום (₪)</TableHead>
+              <TableHead className="text-right font-semibold">תיאור / הערות</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {filteredGuests.length > 0 ? (
               filteredGuests.map((guest) => (
-                <TableRow key={guest.id} className={(guest.giftAmount || 0) > 0 ? "bg-rose-50/30" : ""}>
-                  <TableCell className="font-medium">
+                <TableRow key={guest.id} className={`transition-colors group ${
+                  (guest.giftAmount || 0) > 0 ? "bg-primary/5 hover:bg-primary/10" : "hover:bg-muted/50"
+                }`}>
+                  <TableCell className="font-semibold py-4 text-md">
                     {guest.firstName} {guest.lastName}
                   </TableCell>
                   <TableCell>
-                    <span className="text-sm text-slate-500">
+                    <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold ${
+                      guest.rsvpStatus === 'attending' ? 'bg-emerald-100 text-emerald-800' : 
+                      guest.rsvpStatus === 'not_attending' ? 'bg-rose-100 text-rose-800' : 
+                      'bg-slate-100 text-slate-800'
+                    }`}>
                       {guest.rsvpStatus === 'attending' ? 'הגיע/ה' : guest.rsvpStatus === 'not_attending' ? 'לא הגיע/ה' : 'טרם ידוע'}
                     </span>
                   </TableCell>
@@ -90,6 +94,7 @@ export const GiftsTracking: React.FC = () => {
                       placeholder="0"
                       value={guest.giftAmount || ''} 
                       onChange={(e) => updateGuest(guest.id, { giftAmount: parseInt(e.target.value) || 0 })}
+                      className="w-full rounded-xl h-10 border-transparent bg-secondary/80 focus:border-primary transition-colors font-medium text-center"
                     />
                   </TableCell>
                   <TableCell>
@@ -97,13 +102,14 @@ export const GiftsTracking: React.FC = () => {
                       placeholder="מתנה פיזית, צ'ק, העברה..." 
                       value={guest.giftDescription || ''}
                       onChange={(e) => updateGuest(guest.id, { giftDescription: e.target.value })}
+                      className="w-full rounded-xl h-10 border-transparent bg-secondary/80 focus:border-primary transition-colors"
                     />
                   </TableCell>
                 </TableRow>
               ))
             ) : (
               <TableRow>
-                <TableCell colSpan={4} className="text-center py-8 text-slate-500">
+                <TableCell colSpan={4} className="text-center py-12 text-muted-foreground text-lg">
                   לא נמצאו מוזמנים
                 </TableCell>
               </TableRow>

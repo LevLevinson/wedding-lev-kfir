@@ -24,55 +24,67 @@ export const Dashboard: React.FC = () => {
     return { name: label, value: count };
   }).filter(d => d.value > 0);
 
-  const COLORS = ['#f43f5e', '#3b82f6', '#10b981', '#f59e0b'];
+  // High contrast palette matching the violet theme
+  const COLORS = ['#7c3aed', '#10b981', '#f59e0b', '#ef4444']; 
 
   return (
-    <div className="space-y-6">
-      <h1 className="text-3xl font-bold text-slate-800">דאשבורד (מבט על)</h1>
+    <div className="space-y-8">
+      <h1 className="text-3xl md:text-4xl font-bold tracking-tight">דאשבורד</h1>
       
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-        <Card>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
+        <Card className="rounded-2xl border-none shadow-sm bg-card hover:shadow-md transition-shadow">
           <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
-            <CardTitle className="text-sm font-medium">סה"כ הוזמנו</CardTitle>
-            <Users className="w-4 h-4 text-slate-500" />
+            <CardTitle className="text-sm font-semibold text-muted-foreground">סה"כ הוזמנו</CardTitle>
+            <div className="p-2.5 bg-primary/10 rounded-xl">
+              <Users className="w-5 h-5 text-primary" />
+            </div>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{totalInvited}</div>
+            <div className="text-3xl font-bold">{totalInvited}</div>
           </CardContent>
         </Card>
-        <Card>
+        
+        <Card className="rounded-2xl border-none shadow-sm bg-card hover:shadow-md transition-shadow">
           <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
-            <CardTitle className="text-sm font-medium">אישרו הגעה</CardTitle>
-            <UserCheck className="w-4 h-4 text-emerald-500" />
+            <CardTitle className="text-sm font-semibold text-muted-foreground">אישרו הגעה</CardTitle>
+            <div className="p-2.5 bg-emerald-500/10 rounded-xl">
+              <UserCheck className="w-5 h-5 text-emerald-600" />
+            </div>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-emerald-600">{totalAttending}</div>
+            <div className="text-3xl font-bold text-emerald-600">{totalAttending}</div>
           </CardContent>
         </Card>
-        <Card>
+        
+        <Card className="rounded-2xl border-none shadow-sm bg-card hover:shadow-md transition-shadow">
           <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
-            <CardTitle className="text-sm font-medium">מתלבטים / טרם השיבו</CardTitle>
-            <HelpCircle className="w-4 h-4 text-amber-500" />
+            <CardTitle className="text-sm font-semibold text-muted-foreground">מתלבטים / טרם השיבו</CardTitle>
+            <div className="p-2.5 bg-amber-500/10 rounded-xl">
+              <HelpCircle className="w-5 h-5 text-amber-600" />
+            </div>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-amber-600">{totalMaybe + totalPending}</div>
+            <div className="text-3xl font-bold text-amber-600">{totalMaybe + totalPending}</div>
           </CardContent>
         </Card>
-        <Card>
+        
+        <Card className="rounded-2xl border-none shadow-sm bg-card hover:shadow-md transition-shadow">
           <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
-            <CardTitle className="text-sm font-medium">סה"כ מתנות (₪)</CardTitle>
-            <Gift className="w-4 h-4 text-rose-500" />
+            <CardTitle className="text-sm font-semibold text-muted-foreground">סה"כ מתנות</CardTitle>
+            <div className="p-2.5 bg-rose-500/10 rounded-xl">
+              <Gift className="w-5 h-5 text-rose-600" />
+            </div>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-rose-600">₪{totalGifts.toLocaleString()}</div>
+            <div className="text-3xl font-bold text-rose-600">₪{totalGifts.toLocaleString()}</div>
           </CardContent>
         </Card>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <Card className="col-span-1">
+        <Card className="col-span-1 rounded-2xl border-none shadow-sm">
           <CardHeader>
-            <CardTitle>פילוח מאשרים לפי צדדים</CardTitle>
+            <CardTitle className="text-xl">פילוח מאשרים לפי צדדים</CardTitle>
           </CardHeader>
           <CardContent className="h-80">
             {sidesData.length > 0 ? (
@@ -82,63 +94,74 @@ export const Dashboard: React.FC = () => {
                     data={sidesData}
                     cx="50%"
                     cy="50%"
-                    innerRadius={60}
-                    outerRadius={80}
-                    paddingAngle={5}
+                    innerRadius={70}
+                    outerRadius={90}
+                    paddingAngle={6}
                     dataKey="value"
+                    stroke="none"
                   >
                     {sidesData.map((entry, index) => (
                       <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
                     ))}
                   </Pie>
-                  <Tooltip />
-                  <Legend />
+                  <Tooltip 
+                    contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 4px 20px rgba(0,0,0,0.1)' }}
+                  />
+                  <Legend iconType="circle" />
                 </PieChart>
               </ResponsiveContainer>
             ) : (
-              <div className="h-full flex items-center justify-center text-slate-400">
+              <div className="h-full flex items-center justify-center text-muted-foreground">
                 אין עדיין נתונים להצגה
               </div>
             )}
           </CardContent>
         </Card>
 
-        <Card className="col-span-1">
+        <Card className="col-span-1 rounded-2xl border-none shadow-sm">
           <CardHeader>
-            <CardTitle>סטטוס מוזמנים</CardTitle>
+            <CardTitle className="text-xl">סטטוס מוזמנים</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="space-y-4">
-              <div className="flex justify-between items-center">
-                <span className="text-slate-600">מגיעים</span>
-                <span className="font-semibold text-emerald-600">{totalAttending}</span>
-              </div>
-              <div className="w-full bg-slate-100 rounded-full h-2">
-                <div className="bg-emerald-500 h-2 rounded-full" style={{ width: `${totalInvited ? (totalAttending / totalInvited) * 100 : 0}%` }}></div>
-              </div>
-
-              <div className="flex justify-between items-center">
-                <span className="text-slate-600">לא מגיעים</span>
-                <span className="font-semibold text-rose-600">{totalNotAttending}</span>
-              </div>
-              <div className="w-full bg-slate-100 rounded-full h-2">
-                <div className="bg-rose-500 h-2 rounded-full" style={{ width: `${totalInvited ? (totalNotAttending / totalInvited) * 100 : 0}%` }}></div>
+            <div className="space-y-6">
+              <div className="space-y-2">
+                <div className="flex justify-between items-center">
+                  <span className="font-medium">מגיעים</span>
+                  <span className="font-bold text-emerald-600">{totalAttending}</span>
+                </div>
+                <div className="w-full bg-secondary rounded-full h-3">
+                  <div className="bg-emerald-500 h-3 rounded-full transition-all duration-1000 ease-out" style={{ width: `${totalInvited ? (totalAttending / totalInvited) * 100 : 0}%` }}></div>
+                </div>
               </div>
 
-              <div className="flex justify-between items-center">
-                <span className="text-slate-600">מתלבטים</span>
-                <span className="font-semibold text-amber-600">{totalMaybe}</span>
-              </div>
-              <div className="w-full bg-slate-100 rounded-full h-2">
-                <div className="bg-amber-500 h-2 rounded-full" style={{ width: `${totalInvited ? (totalMaybe / totalInvited) * 100 : 0}%` }}></div>
+              <div className="space-y-2">
+                <div className="flex justify-between items-center">
+                  <span className="font-medium">לא מגיעים</span>
+                  <span className="font-bold text-rose-600">{totalNotAttending}</span>
+                </div>
+                <div className="w-full bg-secondary rounded-full h-3">
+                  <div className="bg-rose-500 h-3 rounded-full transition-all duration-1000 ease-out" style={{ width: `${totalInvited ? (totalNotAttending / totalInvited) * 100 : 0}%` }}></div>
+                </div>
               </div>
 
-              <div className="flex justify-between items-center">
-                <span className="text-slate-600">טרם השיבו</span>
-                <span className="font-semibold text-slate-600">{totalPending}</span>
+              <div className="space-y-2">
+                <div className="flex justify-between items-center">
+                  <span className="font-medium">מתלבטים</span>
+                  <span className="font-bold text-amber-600">{totalMaybe}</span>
+                </div>
+                <div className="w-full bg-secondary rounded-full h-3">
+                  <div className="bg-amber-500 h-3 rounded-full transition-all duration-1000 ease-out" style={{ width: `${totalInvited ? (totalMaybe / totalInvited) * 100 : 0}%` }}></div>
+                </div>
               </div>
-              <div className="w-full bg-slate-100 rounded-full h-2">
-                <div className="bg-slate-400 h-2 rounded-full" style={{ width: `${totalInvited ? (totalPending / totalInvited) * 100 : 0}%` }}></div>
+
+              <div className="space-y-2">
+                <div className="flex justify-between items-center">
+                  <span className="font-medium">טרם השיבו</span>
+                  <span className="font-bold text-muted-foreground">{totalPending}</span>
+                </div>
+                <div className="w-full bg-secondary rounded-full h-3">
+                  <div className="bg-slate-300 h-3 rounded-full transition-all duration-1000 ease-out" style={{ width: `${totalInvited ? (totalPending / totalInvited) * 100 : 0}%` }}></div>
+                </div>
               </div>
             </div>
           </CardContent>

@@ -50,44 +50,44 @@ export const GuestList: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex justify-between items-center">
-        <h1 className="text-3xl font-bold text-slate-800">רשימת מוזמנים</h1>
+    <div className="space-y-8">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <h1 className="text-3xl md:text-4xl font-bold tracking-tight">רשימת מוזמנים</h1>
         
         <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
           <DialogTrigger asChild>
-            <Button className="bg-rose-600 hover:bg-rose-700 text-white gap-2">
-              <Plus className="w-4 h-4" />
+            <Button className="font-bold text-md px-6 py-6 rounded-2xl shadow-lg shadow-primary/25 hover:shadow-primary/40 transition-all gap-2 w-full sm:w-auto">
+              <Plus className="w-5 h-5" />
               הוסף מוזמן
             </Button>
           </DialogTrigger>
-          <DialogContent dir="rtl">
+          <DialogContent dir="rtl" className="rounded-2xl sm:max-w-md">
             <DialogHeader>
-              <DialogTitle>הוספת מוזמן חדש</DialogTitle>
+              <DialogTitle className="text-2xl font-bold">הוספת מוזמן חדש</DialogTitle>
             </DialogHeader>
-            <form onSubmit={handleAddGuest} className="space-y-4 pt-4">
+            <form onSubmit={handleAddGuest} className="space-y-6 pt-4">
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <label className="text-sm font-medium">שם פרטי</label>
-                  <Input required value={firstName} onChange={e => setFirstName(e.target.value)} />
+                  <label className="text-sm font-semibold">שם פרטי</label>
+                  <Input required value={firstName} onChange={e => setFirstName(e.target.value)} className="rounded-xl h-11" />
                 </div>
                 <div className="space-y-2">
-                  <label className="text-sm font-medium">שם משפחה</label>
-                  <Input required value={lastName} onChange={e => setLastName(e.target.value)} />
+                  <label className="text-sm font-semibold">שם משפחה</label>
+                  <Input required value={lastName} onChange={e => setLastName(e.target.value)} className="rounded-xl h-11" />
                 </div>
               </div>
               <div className="space-y-2">
-                <label className="text-sm font-medium">טלפון</label>
-                <Input type="tel" value={phone} onChange={e => setPhone(e.target.value)} />
+                <label className="text-sm font-semibold">טלפון</label>
+                <Input type="tel" value={phone} onChange={e => setPhone(e.target.value)} className="rounded-xl h-11" />
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <label className="text-sm font-medium">צד</label>
+                  <label className="text-sm font-semibold">צד</label>
                   <Select value={side} onValueChange={(v) => setSide(v as GuestSide)}>
-                    <SelectTrigger>
+                    <SelectTrigger className="rounded-xl h-11">
                       <SelectValue />
                     </SelectTrigger>
-                    <SelectContent dir="rtl">
+                    <SelectContent dir="rtl" className="rounded-xl">
                       {Object.entries(sideLabels).map(([key, label]) => (
                         <SelectItem key={key} value={key}>{label}</SelectItem>
                       ))}
@@ -95,31 +95,33 @@ export const GuestList: React.FC = () => {
                   </Select>
                 </div>
                 <div className="space-y-2">
-                  <label className="text-sm font-medium">כמות מוזמנים</label>
-                  <Input type="number" min="1" required value={invitedCount} onChange={e => setInvitedCount(parseInt(e.target.value) || 1)} />
+                  <label className="text-sm font-semibold">כמות מוזמנים</label>
+                  <Input type="number" min="1" required value={invitedCount} onChange={e => setInvitedCount(parseInt(e.target.value) || 1)} className="rounded-xl h-11" />
                 </div>
               </div>
-              <Button type="submit" className="w-full bg-rose-600 hover:bg-rose-700">שמור מוזמן</Button>
+              <Button type="submit" className="w-full h-12 text-lg font-bold rounded-xl shadow-md">
+                שמור מוזמן
+              </Button>
             </form>
           </DialogContent>
         </Dialog>
       </div>
 
-      <div className="flex gap-4 items-center bg-white p-4 rounded-xl shadow-sm border border-slate-100">
+      <div className="flex flex-col sm:flex-row gap-4 bg-card p-4 rounded-2xl shadow-sm border border-border">
         <div className="relative flex-1">
-          <Search className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+          <Search className="absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
           <Input 
             placeholder="חיפוש לפי שם..." 
-            className="pr-9"
+            className="pr-12 h-12 rounded-xl text-md bg-secondary/50 border-transparent focus:border-primary transition-colors"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
           />
         </div>
         <Select value={filterSide} onValueChange={(v) => setFilterSide(v as GuestSide | 'all')}>
-          <SelectTrigger className="w-48">
+          <SelectTrigger className="w-full sm:w-56 h-12 rounded-xl text-md bg-secondary/50 border-transparent">
             <SelectValue placeholder="סנן לפי צד" />
           </SelectTrigger>
-          <SelectContent dir="rtl">
+          <SelectContent dir="rtl" className="rounded-xl">
             <SelectItem value="all">הכל</SelectItem>
             {Object.entries(sideLabels).map(([key, label]) => (
               <SelectItem key={key} value={key}>{label}</SelectItem>
@@ -128,39 +130,44 @@ export const GuestList: React.FC = () => {
         </Select>
       </div>
 
-      <div className="bg-white rounded-xl shadow-sm border border-slate-100 overflow-hidden">
+      <div className="bg-card rounded-2xl shadow-sm border border-border overflow-hidden">
         <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead className="text-right">שם</TableHead>
-              <TableHead className="text-right">טלפון</TableHead>
-              <TableHead className="text-right">צד</TableHead>
-              <TableHead className="text-right">כמות</TableHead>
-              <TableHead className="text-right">פעולות</TableHead>
+          <TableHeader className="bg-secondary/50">
+            <TableRow className="hover:bg-transparent">
+              <TableHead className="text-right font-semibold py-4">שם</TableHead>
+              <TableHead className="text-right font-semibold">טלפון</TableHead>
+              <TableHead className="text-right font-semibold">צד</TableHead>
+              <TableHead className="text-right font-semibold">כמות</TableHead>
+              <TableHead className="text-right font-semibold">פעולות</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {filteredGuests.length > 0 ? (
               filteredGuests.map((guest) => (
-                <TableRow key={guest.id}>
-                  <TableCell className="font-medium">{guest.firstName} {guest.lastName}</TableCell>
-                  <TableCell dir="ltr" className="text-right">{guest.phone || '-'}</TableCell>
+                <TableRow key={guest.id} className="transition-colors hover:bg-muted/50 group">
+                  <TableCell className="font-semibold py-4 text-md">{guest.firstName} {guest.lastName}</TableCell>
+                  <TableCell dir="ltr" className="text-right text-muted-foreground">{guest.phone || '-'}</TableCell>
                   <TableCell>
-                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-rose-100 text-rose-800">
+                    <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-primary/10 text-primary">
                       {sideLabels[guest.side]}
                     </span>
                   </TableCell>
-                  <TableCell>{guest.invitedCount}</TableCell>
+                  <TableCell className="font-medium text-lg">{guest.invitedCount}</TableCell>
                   <TableCell>
-                    <Button variant="ghost" size="icon" className="text-slate-400 hover:text-red-500" onClick={() => deleteGuest(guest.id)}>
-                      <Trash2 className="w-4 h-4" />
+                    <Button 
+                      variant="ghost" 
+                      size="icon" 
+                      className="text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-full opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity" 
+                      onClick={() => deleteGuest(guest.id)}
+                    >
+                      <Trash2 className="w-5 h-5" />
                     </Button>
                   </TableCell>
                 </TableRow>
               ))
             ) : (
               <TableRow>
-                <TableCell colSpan={5} className="text-center py-8 text-slate-500">
+                <TableCell colSpan={5} className="text-center py-12 text-muted-foreground text-lg">
                   לא נמצאו מוזמנים התואמים לחיפוש
                 </TableCell>
               </TableRow>
