@@ -4,6 +4,7 @@ import { Guest } from '../types';
 interface GuestStore {
   guests: Guest[];
   isLoading: boolean;
+  hasLoaded: boolean;
   fetchGuests: () => Promise<void>;
   addGuest: (guest: Omit<Guest, 'id'>) => Promise<void>;
   updateGuest: (id: string, data: Partial<Guest>) => Promise<void>;
@@ -13,6 +14,7 @@ interface GuestStore {
 export const useGuestStore = create<GuestStore>()((set, get) => ({
   guests: [],
   isLoading: false,
+  hasLoaded: false,
 
   fetchGuests: async () => {
     set({ isLoading: true });
@@ -23,10 +25,10 @@ export const useGuestStore = create<GuestStore>()((set, get) => ({
         throw new Error(`Server error: ${res.status} - ${text}`);
       }
       const data = await res.json();
-      set({ guests: data, isLoading: false });
+      set({ guests: data, isLoading: false, hasLoaded: true });
     } catch (error) {
       console.error('Failed to fetch guests', error);
-      set({ isLoading: false });
+      set({ isLoading: false, hasLoaded: true });
     }
   },
 
