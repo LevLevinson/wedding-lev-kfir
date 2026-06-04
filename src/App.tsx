@@ -1,11 +1,19 @@
+import { useEffect } from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { MainLayout } from './layouts/MainLayout';
 import { Dashboard } from './pages/Dashboard';
 import { GuestList } from './pages/GuestList';
 import { RsvpTracking } from './pages/RsvpTracking';
 import { GiftsTracking } from './pages/GiftsTracking';
+import { useGuestStore } from './store/useGuestStore';
 
 function App() {
+  const fetchGuests = useGuestStore(state => state.fetchGuests);
+  
+  useEffect(() => {
+    fetchGuests();
+  }, [fetchGuests]);
+
   return (
     <BrowserRouter>
       <Routes>

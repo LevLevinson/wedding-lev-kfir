@@ -1,30 +1,88 @@
 import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
 import { Guest } from '../types';
 
 interface GuestStore {
   guests: Guest[];
-  addGuest: (guest: Omit<Guest, 'id'>) => void;
-  updateGuest: (id: string, data: Partial<Guest>) => void;
-  deleteGuest: (id: string) => void;
+  isLoading: boolean;
+  fetchGuests: () => Promise<void>;
+  addGuest: (guest: Omit<Guest, 'id'>) => Promise<void>;
+  updateGuest: (id: string, data: Partial<Guest>) => Promise<void>;
+  deleteGuest: (id: string) => Promise<void>;
 }
 
-export const useGuestStore = create<GuestStore>()(
-  persist(
-    (set) => ({
-      guests: [],
-      addGuest: (guestData) => set((state) => ({
-        guests: [...state.guests, { ...guestData, id: typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).substring(2, 15) }]
-      })),
-      updateGuest: (id, data) => set((state) => ({
-        guests: state.guests.map(g => g.id === id ? { ...g, ...data } : g)
-      })),
-      deleteGuest: (id) => set((state) => ({
-        guests: state.guests.filter(g => g.id !== id)
-      }))
-    }),
-    {
-      name: 'wedding-guests-storage',
+export const useGuestStore = create<GuestStore>()((set, get) => ({
+  guests: [],
+  isLoading: false,
+
+  fetchGuests: async () => {
+    set({ isLoading: true });
+    try {
+      const res = await fetch('/api/guests');
+      const data = await res.json();
+      set({ guests: data, isLoading: false });
+    } catch (error) {
+      console.error('Failed to fetch guests', error);
+      set({ isLoading: false });
     }
-  )
-);
+  },
+
+  addGuest: async (guestData) => {
+    try {
+      // Optimistic update for UI responsiveness
+      const tempId = typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).substring(2, 15);
+      const optimisticGuest = { ...guestData, id: tempId } as Guest;
+      
+      set((state) => ({ guests: [optimisticGuest, ...state.guests] }));
+      
+      const res = await fetch('/api/guests', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(guestData),
+      });
+      
+      const { id } = await res.json();
+      
+      // Update with the real ID from database
+      set((state) => ({
+        guests: state.guests.map(g => g.id === tempId ? { ...g, id } : g)
+      }));
+    } catch (error) {
+      console.error('Failed to add guest', error);
+      get().fetchGuests(); // Revert on failure
+    }
+  },
+
+  updateGuest: async (id, data) => {
+    try {
+      // Optimistic update
+      set((state) => ({
+        guests: state.guests.map(g => g.id === id ? { ...g, ...data } : g)
+      }));
+      
+      await fetch(`/api/guests/${id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
+      });
+    } catch (error) {
+      console.error('Failed to update guest', error);
+      get().fetchGuests(); // Revert on failure
+    }
+  },
+
+  deleteGuest: async (id) => {
+    try {
+      // Optimistic update
+      set((state) => ({
+        guests: state.guests.filter(g => g.id !== id)
+      }));
+      
+      await fetch(`/api/guests/${id}`, {
+        method: 'DELETE',
+      });
+    } catch (error) {
+      console.error('Failed to delete guest', error);
+      get().fetchGuests(); // Revert on failure
+    }
+  }
+}));
