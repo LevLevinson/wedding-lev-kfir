@@ -1,9 +1,11 @@
 import React from 'react';
 import { useGuestStore } from '../store/useGuestStore';
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card';
-import { Users, UserCheck, HelpCircle, Gift } from 'lucide-react';
+import { Button } from '../components/ui/button';
+import { Users, UserCheck, HelpCircle, Gift, Download } from 'lucide-react';
 import { ResponsiveContainer, PieChart, Pie, Cell, Tooltip, Legend } from 'recharts';
 import { sideLabels } from '../types';
+import { exportToCSV } from '../utils/export';
 
 export const Dashboard: React.FC = () => {
   const { guests } = useGuestStore();
@@ -25,11 +27,21 @@ export const Dashboard: React.FC = () => {
   }).filter(d => d.value > 0);
 
   // High contrast palette matching the violet theme
-  const COLORS = ['#7c3aed', '#10b981', '#f59e0b', '#ef4444']; 
+  const COLORS = ['#7c3aed', '#10b981', '#f59e0b', '#ef4444'];
 
   return (
     <div className="space-y-8">
-      <h1 className="text-3xl md:text-4xl font-bold tracking-tight">דאשבורד</h1>
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <h1 className="text-3xl md:text-4xl font-bold tracking-tight">דאשבורד</h1>
+        <Button
+          onClick={() => exportToCSV(guests)}
+          className="shadow-lg rounded-2xl gap-2 font-medium"
+          size="lg"
+        >
+          <Download className="w-4 h-4" />
+          ייצא דוח נתונים
+        </Button>
+      </div>
       
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
         <Card className="rounded-2xl border-none shadow-sm bg-card hover:shadow-md transition-shadow">
