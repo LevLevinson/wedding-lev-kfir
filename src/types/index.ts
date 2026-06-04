@@ -1,4 +1,4 @@
-export type GuestSide = 'groom' | 'brideDad' | 'brideMom' | 'mutual';
+export type GuestSide = 'groom' | 'brideDad' | 'brideMom' | 'mutual' | 'workLeumi';
 export type RsvpStatus = 'pending' | 'attending' | 'not_attending' | 'maybe';
 
 export interface Guest {
@@ -23,7 +23,8 @@ export const sideLabels: Record<GuestSide, string> = {
   groom: 'צד חתן',
   brideDad: 'צד אב הכלה',
   brideMom: 'צד אם הכלה',
-  mutual: 'חברים / משותף'
+  mutual: 'חברים / משותף',
+  workLeumi: 'עבודה (לאומי)'
 };
 
 export const rsvpLabels: Record<RsvpStatus, string> = {

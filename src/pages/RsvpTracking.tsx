@@ -20,13 +20,14 @@ export const RsvpTracking: React.FC = () => {
   const totalAttending = guests.reduce((sum, g) => sum + g.attendingCount, 0);
   const totalGroom = guests.filter(g => g.side === 'groom').reduce((sum, g) => sum + g.attendingCount, 0);
   const totalBride = guests.filter(g => g.side === 'brideDad' || g.side === 'brideMom').reduce((sum, g) => sum + g.attendingCount, 0);
+  const totalWorkLeumi = guests.filter(g => g.side === 'workLeumi').reduce((sum, g) => sum + g.attendingCount, 0);
 
   return (
     <div className="space-y-8">
       <h1 className="text-3xl md:text-4xl font-bold tracking-tight">אישורי הגעה</h1>
 
       {/* Summary Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
         <div className="bg-card p-6 rounded-2xl shadow-sm border border-border flex items-center gap-4">
           <div className="p-4 bg-primary/10 rounded-xl text-primary">
             <Users className="w-8 h-8" />
@@ -52,6 +53,15 @@ export const RsvpTracking: React.FC = () => {
           <div>
             <p className="text-sm font-medium text-muted-foreground">צד כלה (אב ואם) מגיעים</p>
             <p className="text-3xl font-bold">{totalBride}</p>
+          </div>
+        </div>
+        <div className="bg-card p-6 rounded-2xl shadow-sm border border-border flex items-center gap-4">
+          <div className="p-4 bg-sky-500/10 rounded-xl text-sky-500">
+            <Users className="w-8 h-8" />
+          </div>
+          <div>
+            <p className="text-sm font-medium text-muted-foreground">עבודה (לאומי) מגיעים</p>
+            <p className="text-3xl font-bold">{totalWorkLeumi}</p>
           </div>
         </div>
       </div>

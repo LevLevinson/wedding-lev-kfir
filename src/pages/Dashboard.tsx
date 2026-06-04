@@ -27,7 +27,7 @@ export const Dashboard: React.FC = () => {
   }).filter(d => d.value > 0);
 
   // High contrast palette matching the violet theme
-  const COLORS = ['#7c3aed', '#10b981', '#f59e0b', '#ef4444'];
+  const COLORS = ['#7c3aed', '#10b981', '#f59e0b', '#ef4444', '#0ea5e9'];
 
   return (
     <div className="space-y-8">
