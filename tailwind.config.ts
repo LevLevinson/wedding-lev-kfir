@@ -19,6 +19,18 @@ export default {
     },
     extend: {
       colors: {
+        sage: {
+          50: '#f4f6f4',
+          100: '#e4ebe4',
+          200: '#cbd7cb',
+          300: '#a6bba6',
+          400: '#7a987a',
+          500: '#5c7c5c',
+          600: '#476247',
+          700: '#3a4f3a',
+          800: '#304130',
+          900: '#283628',
+        },
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",
